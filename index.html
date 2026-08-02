@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16a34a" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000" media="(prefers-color-scheme:dark)">
+<title>Que pajaro es</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f5f7fa;--bg2:#fff;--bg3:#f0f2f5;--text:#1e293b;--text2:#64748b;--accent:#16a34a;
+  --accent2:#22c55e;--border:#e2e8f0;--card-shadow:0 1px 3px rgba(0,0,0,.08);--wrong:#ef4444;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#000;--bg2:#111;--bg3:#1a1a1a;--text:#e2e8f0;--text2:#94a3b8;--accent:#4ade80;
+  --accent2:#22c55e;--border:#222;--card-shadow:0 1px 4px rgba(0,0,0,.5);--wrong:#f87171;
+}}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;min-height:100dvh;background:var(--bg);color:var(--text)}
+header{background:var(--accent2);padding:14px 16px;flex-shrink:0}
+header h1{font-size:17px;font-weight:700;color:#fff}
+header h1 small{font-weight:400;color:rgba(255,255,255,.8);font-size:11px;display:block;margin-top:2px}
+#scorebar{padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);text-align:center;flex-shrink:0}
+#scorebar b{color:var(--text)}
+#main{flex:1;max-width:520px;width:100%;margin:0 auto;padding:14px 16px 28px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.no-data{text-align:center;padding:40px 16px;color:var(--text2);font-size:14px;line-height:1.6}
+.photo-wrap{position:relative;width:100%;aspect-ratio:4/3;background:var(--bg3);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow)}
+.photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.photo-wrap img.loaded{opacity:1}
+.attrib{font-size:10px;color:var(--text2);text-align:right;margin:6px 2px 0;line-height:1.4}
+.attrib a{color:var(--text2)}
+#opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--text);font-size:15px;font-weight:500;cursor:pointer;transition:all .15s}
+.opt:active{transform:scale(.98)}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--accent);background:rgba(34,197,94,.12);color:var(--accent)}
+.opt.wrong{border-color:var(--wrong);background:rgba(239,68,68,.12);color:var(--wrong)}
+#feedback{margin-top:14px}
+.fb-title{font-size:20px;font-weight:700;margin-bottom:2px}
+.fb-sci{font-size:13px;color:var(--text2);font-style:italic;margin-bottom:10px}
+.btn-next{width:100%;padding:13px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.btn-next:active{opacity:.85}
+</style>
+</head>
+<body>
+<header><h1>Que pajaro es<small>Aves de Espana - fotos de Wikimedia Commons</small></h1></header>
+<div id="scorebar"></div>
+<div id="main"><div id="game"><div class="no-data">Cargando...</div></div></div>
+
+<script>
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+const BIRDS=[
+  {name:"Mirlo común",sci:"Turdus merula"},
+  {name:"Gorrión común",sci:"Passer domesticus"},
+  {name:"Paloma bravía",sci:"Columba livia"},
+  {name:"Oropéndola europea",sci:"Oriolus oriolus"},
+  {name:"Martín pescador",sci:"Alcedo atthis"},
+  {name:"Cuco común",sci:"Cuculus canorus"},
+  {name:"Abejaruco europeo",sci:"Merops apiaster"},
+  {name:"Carbonero común",sci:"Parus major"},
+  {name:"Petirrojo europeo",sci:"Erithacus rubecula"},
+  {name:"Jilguero europeo",sci:"Carduelis carduelis"},
+  {name:"Urraca",sci:"Pica pica"},
+  {name:"Cigüeña blanca",sci:"Ciconia ciconia"},
+  {name:"Herrerillo común",sci:"Cyanistes caeruleus"},
+  {name:"Verderón común",sci:"Chloris chloris"},
+  {name:"Ruiseñor común",sci:"Luscinia megarhynchos"},
+  {name:"Abubilla",sci:"Upupa epops"},
+  {name:"Alcaudón real",sci:"Lanius meridionalis"},
+  {name:"Mochuelo europeo",sci:"Athene noctua"},
+  {name:"Golondrina común",sci:"Hirundo rustica"},
+  {name:"Vencejo común",sci:"Apus apus"},
+  {name:"Cernícalo vulgar",sci:"Falco tinnunculus"},
+  {name:"Buitre leonado",sci:"Gyps fulvus"},
+  {name:"Pito real",sci:"Picus viridis"},
+  {name:"Pico picapinos",sci:"Dendrocopos major"},
+  {name:"Estornino negro",sci:"Sturnus unicolor"},
+  {name:"Tórtola turca",sci:"Streptopelia decaocto"},
+  {name:"Lavandera blanca",sci:"Motacilla alba"},
+  {name:"Curruca capirotada",sci:"Sylvia atricapilla"},
+  {name:"Colirrojo tizón",sci:"Phoenicurus ochruros"},
+  {name:"Grajilla",sci:"Coloeus monedula",cat:"Coloeus monedula"},
+  {name:"Cuervo grande",sci:"Corvus corax"},
+  {name:"Avión común",sci:"Delichon urbicum"},
+  {name:"Chochín",sci:"Troglodytes troglodytes",cat:"Troglodytes troglodytes troglodytes"},
+  {name:"Pinzón vulgar",sci:"Fringilla coelebs"},
+  {name:"Flamenco común",sci:"Phoenicopterus roseus"},
+  {name:"Águila real",sci:"Aquila chrysaetos"},
+  {name:"Busardo ratonero",sci:"Buteo buteo"},
+  {name:"Milano negro",sci:"Milvus migrans"},
+  {name:"Lechuza común",sci:"Tyto alba"},
+  {name:"Búho real",sci:"Bubo bubo"}
+];
+
+const BAD_EXT=/\.(gif|svg|ogg|oga|wav|pdf|tif|tiff|webm|mp4)$/i;
+const BAD_KW=/mapa|distribuci[oó]n|distribution|range\b|skeleton|esqueleto|\begg\b|huevo|\bnest\b|nido|drawing|illustrat|ilustrac|dibujo|sonagram|spectrogram|espectrograma|taxobox|locator|logo|silhouett|silueta|diagram|anatom|comparison|escala|caza|hunting|feather\b|pluma\.|footprint|huella/i;
+
+const CAT_CACHE={};
+async function getBirdPhotos(bird){
+  const key=bird.cat||bird.sci;
+  if(CAT_CACHE[key])return CAT_CACHE[key];
+  const url=`https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent("Category:"+key)}&gcmtype=file&gcmlimit=50&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1000&format=json&origin=*`;
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("Error Wikimedia Commons");
+  const d=await r.json();
+  const pages=d.query?Object.values(d.query.pages):[];
+  const photos=pages.filter(p=>{
+    const ii=p.imageinfo?.[0];
+    if(!ii)return false;
+    if(BAD_EXT.test(p.title))return false;
+    if(BAD_KW.test(p.title))return false;
+    if((ii.width||0)<500)return false;
+    return true;
+  }).map(p=>{
+    const ii=p.imageinfo[0];
+    return{
+      url:ii.thumburl||ii.url,
+      filePage:`https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title)}`,
+      artist:(ii.extmetadata?.Artist?.value||"").replace(/<[^>]+>/g,"").trim(),
+      license:ii.extmetadata?.LicenseShortName?.value||""
+    };
+  });
+  CAT_CACHE[key]=photos;
+  return photos;
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let score=JSON.parse(localStorage.getItem("pajarosScore")||'{"correct":0,"total":0,"streak":0,"best":0}');
+let currentBird=null,currentPhoto=null,answered=false,lastIdx=-1;
+const usedPhotos={};
+
+function updateScoreBar(){
+  document.getElementById("scorebar").innerHTML=`Aciertos: <b>${score.correct}/${score.total}</b> &nbsp;&middot;&nbsp; Racha: <b>${score.streak}</b>${score.best?` &nbsp;&middot;&nbsp; Mejor: <b>${score.best}</b>`:""}`;
+}
+
+async function newRound(){
+  answered=false;
+  const g=document.getElementById("game");
+  g.innerHTML=`<div class="no-data">Cargando pajaro...</div>`;
+  let bird=null,photos=null;
+  for(let attempt=0;attempt<6&&!bird;attempt++){
+    let idx;
+    do{idx=Math.floor(Math.random()*BIRDS.length)}while(BIRDS.length>1&&idx===lastIdx);
+    const cand=BIRDS[idx];
+    try{photos=await getBirdPhotos(cand)}catch{photos=[]}
+    if(photos.length>=2){bird=cand;lastIdx=idx}
+  }
+  if(!bird){g.innerHTML=`<div class="no-data" style="color:var(--wrong)">No se pudieron cargar fotos de Wikimedia Commons. <br><br><button class="btn-next" onclick="newRound()" style="margin-top:10px">Reintentar</button></div>`;return}
+  currentBird=bird;
+  const key=bird.cat||bird.sci;
+  usedPhotos[key]=usedPhotos[key]||new Set();
+  let avail=photos.filter(p=>!usedPhotos[key].has(p.url));
+  if(!avail.length){usedPhotos[key].clear();avail=photos}
+  currentPhoto=avail[Math.floor(Math.random()*avail.length)];
+  usedPhotos[key].add(currentPhoto.url);
+
+  const others=shuffle(BIRDS.filter(b=>b!==bird)).slice(0,3);
+  const opts=shuffle([bird,...others]);
+
+  g.innerHTML=`
+    <div class="photo-wrap"><img id="bird-img" src="${currentPhoto.url}" onload="this.classList.add('loaded')" onerror="this.closest('.photo-wrap').innerHTML='<div class=no-data>No se pudo cargar la foto</div>'"></div>
+    <div class="attrib">${currentPhoto.artist?`Foto: ${currentPhoto.artist}`:""}${currentPhoto.license?" &middot; "+currentPhoto.license:""} &middot; <a href="${currentPhoto.filePage}" target="_blank" rel="noopener">Wikimedia Commons</a></div>
+    <div id="opts">${opts.map(b=>`<button class="opt" data-name="${b.name}" onclick="answer(this)">${b.name}</button>`).join("")}</div>
+    <div id="feedback"></div>
+  `;
+}
+
+function answer(el){
+  if(answered)return;
+  answered=true;
+  const correct=el.dataset.name===currentBird.name;
+  score.total++;
+  if(correct){score.correct++;score.streak++;if(score.streak>score.best)score.best=score.streak}
+  else score.streak=0;
+  localStorage.setItem("pajarosScore",JSON.stringify(score));
+  updateScoreBar();
+  document.querySelectorAll(".opt").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.name===currentBird.name)b.classList.add("correct");
+    else if(b===el)b.classList.add("wrong");
+  });
+  document.getElementById("feedback").innerHTML=`
+    <div class="card" style="text-align:center">
+      <div class="fb-title" style="color:${correct?"var(--accent)":"var(--wrong)"}">${correct?"Correcto!":"Era: "+currentBird.name}</div>
+      <div class="fb-sci">${currentBird.sci}</div>
+      <button class="btn-next" onclick="newRound()">Siguiente pajaro &rarr;</button>
+    </div>`;
+}
+
+updateScoreBar();
+newRound();
+</script>
+</body>
+</html>

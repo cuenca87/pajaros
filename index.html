@@ -95,11 +95,17 @@ const BIRDS=[
   {name:"Busardo ratonero",sci:"Buteo buteo"},
   {name:"Milano negro",sci:"Milvus migrans"},
   {name:"Lechuza común",sci:"Tyto alba"},
-  {name:"Búho real",sci:"Bubo bubo"}
+  {name:"Búho real",sci:"Bubo bubo"},
+  {name:"Reyezuelo listado",sci:"Regulus ignicapilla"},
+  {name:"Arrendajo euroasiático",sci:"Garrulus glandarius",cat:"Garrulus glandarius glandarius"},
+  {name:"Ánade real",sci:"Anas platyrhynchos"},
+  {name:"Pato mandarín",sci:"Aix galericulata"},
+  {name:"Zorzal común",sci:"Turdus philomelos"},
+  {name:"Avefría europea",sci:"Vanellus vanellus"}
 ];
 
 const BAD_EXT=/\.(gif|svg|ogg|oga|wav|pdf|tif|tiff|webm|mp4)$/i;
-const BAD_KW=/mapa|distribuci[oó]n|distribution|range\b|skeleton|esqueleto|\begg\b|huevo|\bnest\b|nido|drawing|illustrat|ilustrac|dibujo|sonagram|spectrogram|espectrograma|taxobox|locator|logo|silhouett|silueta|diagram|anatom|comparison|escala|caza|hunting|feather\b|pluma\.|footprint|huella/i;
+const BAD_KW=/mapa|distribuci[oó]n|distribution|\bdis\.(png|jpe?g|gif|svg|tif)|range\b|skeleton|esqueleto|\begg\b|huevo|\bnest\b|nido|drawing|illustrat|ilustrac|dibujo|sonagram|spectrogram|espectrograma|taxobox|locator|logo|silhouett|silueta|diagram|anatom|comparison|escala|caza|hunting|feather\b|pluma\.|footprint|huella/i;
 
 const CAT_CACHE={};
 async function getBirdPhotos(bird){
